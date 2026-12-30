@@ -1,0 +1,13 @@
+# Virtual environment & Python cache
+backend/.venv/
+.venv/
+**/__pycache__/
+*.py[cod]
+
+# Local secrets & OS files
+backend/.env
+.DS_Store
+Thumbs.db
+
+# Accidental nested clone folder if present
+krishibharataai/

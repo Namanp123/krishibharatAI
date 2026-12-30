@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KrishiBharat AI — All-India Precision Agriculture Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="live-smoke-canvas" class="live-smoke-canvas" aria-hidden="true"></canvas>
+  <canvas id="live-leaves-canvas" class="live-leaves-canvas" aria-hidden="true"></canvas>
+  <div id="glass-cursor-glow" class="glass-cursor-glow" aria-hidden="true"></div>
+  <!-- LOGIN / REGISTRATION PORTAL -->
+  <section id="login-screen" class="login-shell">
+    <div class="login-grid">
+      <div class="login-brand">
+        <div>
+          <span class="pill pill-indigo">🌱 KrishiBharat AI • Precision Agri-Analytics</span>
+          <h1>AI Decision Intelligence for Every Indian Farm</h1>
+          <p class="brand-sub">
+            Connected directly to your Python ML backend: 234,000+ All-India district crop records,
+            100% offline Dual-ONNX plant disease detection, 6 interactive simulators, live weather &amp; news,
+            and SQLite farmer accounts.
+          </p>
+          <div class="bots-header">
+            <span>🤖 Instant Test Bot Accounts (Password: <strong>bot123</strong>)</span>
+            <small>Click any farmer to sign in</small>
+          </div>
+          <div id="bot-accounts-grid" class="bots-grid"></div>
+        </div>
+        <p class="brand-foot">Pure HTML + CSS + JS frontend connected to Python FastAPI + SQLite + ONNX ML backend.</p>
+      </div>
+
+      <div class="login-card">
+        <div class="login-card-head">
+          <h2>Welcome back</h2>
+          <p class="muted-xs">Sign in to your farm workspace or create a new farmer account.</p>
+        </div>
+        <div class="auth-tabs">
+          <button type="button" id="tab-login" class="auth-tab active" onclick="setAuthMode('login')">Farmer Sign In</button>
+          <button type="button" id="tab-register" class="auth-tab" onclick="setAuthMode('register')">New Farmer</button>
+        </div>
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <div id="register-fields" class="hidden">
+            <label>Full Name</label>
+            <input id="auth-name" class="input" placeholder="e.g. Vikram Sharma" />
+            <label>Farm Name</label>
+            <input id="auth-farm" class="input" placeholder="e.g. Narmada Organic Farm" />
+            <div class="row-2">
+              <div>
+                <label>State</label>
+                <select id="auth-state" class="input" onchange="syncAuthDistricts()"></select>
+              </div>
+              <div>
+                <label>District</label>
+                <select id="auth-district" class="input"></select>
+              </div>
+            </div>
+          </div>
+          <label>Email Address</label>
+          <input id="auth-email" type="email" required class="input" placeholder="farmer@indiafarm.in" />
+          <label>Password</label>
+          <input id="auth-password" type="password" required class="input" placeholder="••••••••" />
+          <div id="auth-error" class="alert-box alert-high hidden"></div>
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary full-w">Sign In to My Farm</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL (SaaS Analytics Dark-Navy Sidebar + Bento Workspace) -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">KrishiBharat<span class="brand-ai">AI</span></div>
+          <div class="brand-tag">ALL-INDIA AGRI-HUB</div>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-group">
+          <div class="nav-group-label">OVERVIEW</div>
+          <button class="side-link nav-btn active" data-sec="dashboard" onclick="switchSection('dashboard')" id="nav-dashboard">
+            <span class="side-ico">🏠</span><span id="nav-dashboard-lbl">Dashboard</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">ANALYTICS &amp; ML</div>
+          <button class="side-link nav-btn" data-sec="ai" data-sub="crop" onclick="switchSection('ai','crop')" id="nav-ai">
+            <span class="side-ico">🌱</span><span id="nav-ai-lbl">Crop &amp; Variety AI</span>
+          </button>
+          <button class="side-link" data-sec="ai" data-sub="yield" onclick="switchSection('ai','yield')">
+            <span class="side-ico">📈</span><span>All-India Yield ML</span>
+          </button>
+          <button class="side-link" data-sec="ai" data-sub="market" onclick="switchSection('ai','market')">
+            <span class="side-ico">📊</span><span>APMC Markets</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">DIAGNOSTICS</div>
+          <button class="side-link" data-sec="ai" data-sub="disease" onclick="switchSection('ai','disease')">
+            <span class="side-ico">🔬</span><span>Disease Scanner</span>
+          </button>
+          <button class="side-link" data-sec="ai" data-sub="soil" onclick="switchSection('ai','soil')">
+            <span class="side-ico">🧪</span><span>Soil &amp; Fertilizer</span>
+          </button>
+          <button class="side-link" data-sec="ai" data-sub="assistant" onclick="switchSection('ai','assistant')">
+            <span class="side-ico">🎙️</span><span>Voice Assistant</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">SIMULATORS</div>
+          <button class="side-link nav-btn" data-sec="simulators" data-sub="planning" onclick="switchSection('simulators','planning')" id="nav-simulators">
+            <span class="side-ico">⚡</span><span id="nav-simulators-lbl">Farm Planning</span>
+          </button>
+          <button class="side-link" data-sec="simulators" data-sub="irrigation" onclick="switchSection('simulators','irrigation')">
+            <span class="side-ico">💧</span><span>Irrigation Tank</span>
+          </button>
+          <button class="side-link" data-sec="simulators" data-sub="climate" onclick="switchSection('simulators','climate')">
+            <span class="side-ico">🌦️</span><span>Climate Stress</span>
+          </button>
+          <button class="side-link" data-sec="simulators" data-sub="pest" onclick="switchSection('simulators','pest')">
+            <span class="side-ico">🐛</span><span>Pest Outbreak</span>
+          </button>
+          <button class="side-link" data-sec="simulators" data-sub="greenhouse" onclick="switchSection('simulators','greenhouse')">
+            <span class="side-ico">🏡</span><span>Polyhouse</span>
+          </button>
+          <button class="side-link" data-sec="simulators" data-sub="whatif" onclick="switchSection('simulators','whatif')">
+            <span class="side-ico">🏆</span><span>What-If Battle</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">COMMUNITY</div>
+          <button class="side-link nav-btn" data-sec="community" onclick="switchSection('community')" id="nav-community">
+            <span class="side-ico">👥</span><span id="nav-community-lbl">Farmer Forum</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">SYSTEM</div>
+          <button class="side-link nav-btn" data-sec="account" onclick="switchSection('account')" id="nav-account">
+            <span class="side-ico">👤</span><span>Account &amp; Profile</span>
+          </button>
+          <button class="side-link nav-btn" data-sec="settings" onclick="switchSection('settings')" id="nav-settings">
+            <span class="side-ico">⚙️</span><span>Settings</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-pill" onclick="switchSection('account')" style="cursor:pointer" title="Open Account & Profile">
+          <div class="user-avatar" id="user-avatar">KB</div>
+          <div class="user-meta">
+            <div class="user-name" id="sidebar-user-name">Farmer</div>
+            <div class="user-role" id="sidebar-user-loc">All-India</div>
+          </div>
+        </div>
+        <button class="btn-signout" onclick="logout()" id="logout-btn" title="Sign Out">↪ Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')" title="Menu">☰</button>
+          <div class="search-box">
+            <span class="search-ico">⌕</span>
+            <input id="global-search" type="text" placeholder="Jump to tool, crop AI, simulator, or market..." onkeydown="handleQuickJump(event)" />
+            <kbd>↵</kbd>
+          </div>
+        </div>
+
+        <div class="top-controls">
+          <button class="btn btn-pdf-blend btn-sm" onclick="exportFarmPDF()" id="btn-hero-pdf">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="btn-hero-pdf-lbl">Download Farm PDF</span>
+            <span class="pdf-arrow">→</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- SECTION 1: DASHBOARD -->
+        <section id="sec-dashboard" class="page-section">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow-pill" id="hero-welcome">Welcome back</div>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary btn-sm" onclick="switchSection('ai','crop')" id="btn-hero-crop">✨ Recommend Crops</button>
+              <button class="btn btn-outline btn-sm" onclick="switchSection('ai','disease')" id="btn-hero-disease">📸 Scan Leaf</button>
+              <button class="btn btn-outline btn-sm" onclick="switchSection('simulators','pest')" id="btn-hero-sim">⚡ Simulators</button>
+            </div>
+          </div>
+
+          <!-- FARM HERO BANNER WITH LIVE WEATHER CARD -->
+          <div class="farm-hero-banner" id="farm-hero-banner">
+            <div class="farm-hero-left">
+              <div class="farm-hero-pill" id="banner-loc-pill">📍 India • Current Season</div>
+              <h2 class="farm-hero-title" id="banner-farm-name">My Farm</h2>
+              <p class="farm-hero-meta" id="banner-meta">Loading agro-zone, soil type &amp; nearest ICAR/KVK hub...</p>
+              <div class="farm-hero-actions">
+                <button type="button" class="btn btn-amber-cta btn-sm" onclick="switchSection('ai','crop')">🌾 Crop Suggestion Simulator</button>
+                <button type="button" class="btn btn-hero-glass btn-sm" onclick="switchSection('ai','disease')">🔬 Scan Leaf Disease</button>
+                <button type="button" class="btn btn-hero-glass btn-sm" onclick="switchSection('simulators','planning')">🧪 6 Farm Simulators</button>
+                <button type="button" class="btn btn-hero-glass btn-sm" onclick="exportFarmPDF()">🖨️ Print Farm Brief</button>
+              </div>
+            </div>
+            <div class="farm-hero-weather">
+              <button type="button" class="banner-next-day" onclick="cycleBannerWeatherDay()" title="Next forecast day">›</button>
+              <div class="bhw-top">
+                <div>
+                  <div class="bhw-hub" id="bhw-hub">Weather Hub · Today</div>
+                  <div class="bhw-temp" id="bhw-temp">--°C</div>
+                </div>
+                <div class="bhw-icon" id="bhw-icon">⛅</div>
+              </div>
+              <div class="bhw-details" id="bhw-details">Min --°C · Humidity --% · Wind -- km/h</div>
+              <div class="bhw-rain" id="bhw-rain">🌧️ Rain today: 0 mm · Live Weather API</div>
+            </div>
+          </div>
+
+          <!-- TOP ROW: 5 KPI STAT CARDS WITH SPARKLINES -->
+          <div class="kpi-5-grid">
+            <div class="kpi-stat-card kpi-clickable" onclick="switchSection('ai','crop')" title="Open Crop &amp; Variety AI">
+              <div class="kpi-top">
+                <span class="kpi-label">Crop Recommender RF</span>
+                <span class="kpi-dot dot-indigo"></span>
+              </div>
+              <div class="kpi-number" id="m-crop">Ready</div>
+              <div class="kpi-delta delta-up">↑ Verified 22-crop model • Open →</div>
+              <svg class="sparkline" viewBox="0 0 160 36" preserveAspectRatio="none">
+                <defs><linearGradient id="sp1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.45"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 30 Q 25 26, 45 20 T 90 14 T 130 8 L 160 4 L 160 36 L 0 36 Z" fill="url(#sp1)"/>
+                <path d="M0 30 Q 25 26, 45 20 T 90 14 T 130 8 L 160 4" fill="none" stroke="#818cf8" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <div class="kpi-stat-card kpi-clickable" onclick="switchSection('ai','yield')" title="Open All-India Yield ML">
+              <div class="kpi-top">
+                <span class="kpi-label">All-India Yield HGBR</span>
+                <span class="kpi-dot dot-emerald"></span>
+              </div>
+              <div class="kpi-number" id="m-yield">234k rows</div>
+              <div class="kpi-delta delta-up">↑ 646 Districts • Open →</div>
+              <svg class="sparkline" viewBox="0 0 160 36" preserveAspectRatio="none">
+                <defs><linearGradient id="sp2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399" stop-opacity="0.4"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 28 Q 30 24, 55 26 T 105 15 T 160 6 L 160 36 L 0 36 Z" fill="url(#sp2)"/>
+                <path d="M0 28 Q 30 24, 55 26 T 105 15 T 160 6" fill="none" stroke="#34d399" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <div class="kpi-stat-card kpi-clickable" onclick="switchSection('ai','soil')" title="Open Soil &amp; Fertilizer Advisor">
+              <div class="kpi-top">
+                <span class="kpi-label">Soil &amp; Fertilizer RF</span>
+                <span class="kpi-dot dot-cyan"></span>
+              </div>
+              <div class="kpi-number" id="m-fert">Ready</div>
+              <div class="kpi-delta delta-cyan">● NPK + pH Engine • Open →</div>
+              <svg class="sparkline" viewBox="0 0 160 36" preserveAspectRatio="none">
+                <defs><linearGradient id="sp3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0.4"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 26 Q 35 18, 65 22 T 120 12 T 160 9 L 160 36 L 0 36 Z" fill="url(#sp3)"/>
+                <path d="M0 26 Q 35 18, 65 22 T 120 12 T 160 9" fill="none" stroke="#22d3ee" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <div class="kpi-stat-card kpi-clickable" onclick="switchSection('ai','disease')" title="Open Dual-ONNX Disease Scanner">
+              <div class="kpi-top">
+                <span class="kpi-label">Dual-ONNX Vision</span>
+                <span class="kpi-dot dot-teal"></span>
+              </div>
+              <div class="kpi-number">80 Classes</div>
+              <div class="kpi-delta delta-up">100% Offline Scan • Open →</div>
+              <svg class="sparkline" viewBox="0 0 160 36" preserveAspectRatio="none">
+                <defs><linearGradient id="sp4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.4"/><stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 22 Q 40 28, 75 18 T 130 14 T 160 7 L 160 36 L 0 36 Z" fill="url(#sp4)"/>
+                <path d="M0 22 Q 40 28, 75 18 T 130 14 T 160 7" fill="none" stroke="#2dd4bf" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <div class="kpi-stat-card kpi-clickable" onclick="document.getElementById('lbl-active-plots').scrollIntoView({behavior:'smooth',block:'center'})" title="Jump to Active Plots &amp; Tasks">
+              <div class="kpi-top">
+                <span class="kpi-label">Active Plots &amp; Tasks</span>
+                <span class="kpi-dot dot-amber"></span>
+              </div>
+              <div class="kpi-number" id="kpi-plots-tasks">0 Plots</div>
+              <div class="kpi-delta delta-amber" id="kpi-tasks-sub">Syncing SQLite...</div>
+              <svg class="sparkline" viewBox="0 0 160 36" preserveAspectRatio="none">
+                <defs><linearGradient id="sp5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.4"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0 18 Q 35 28, 70 20 T 120 24 T 160 12 L 160 36 L 0 36 Z" fill="url(#sp5)"/>
+                <path d="M0 18 Q 35 28, 70 20 T 120 24 T 160 12" fill="none" stroke="#f59e0b" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- FILTER & LOCATION SYNC STRIP -->
+          <div class="filter-strip">
+            <div class="filter-group">
+              <div class="filter-field">
+                <label class="lbl-up">State</label>
+                <select id="map-state-select" class="input input-sm" onchange="selectState(this.value)"></select>
+              </div>
+              <div class="filter-field">
+                <label class="lbl-up" id="lbl-district-count">Your District</label>
+                <select id="map-district-select" class="input input-sm" onchange="selectDistrict(this.value)"></select>
+              </div>
+            </div>
+            <div id="state-quick-stats" class="stats-3-inline"></div>
+            <div class="seg-ctrl">
+              <button type="button" id="btn-trend-current" class="seg-btn active" onclick="setCropTrendView('current')">Active Season</button>
+              <button type="button" id="btn-trend-all" class="seg-btn" onclick="setCropTrendView('all')">All Seasons</button>
+            </div>
+          </div>
+
+          <!-- MAIN BENTO ROW: NEIGHBORHOOD MAP + CROP TRENDS (8 cols) | WEATHER & ALERTS (4 cols) -->
+          <div class="grid-12">
+            <div class="col-8 card">
+              <div class="neighborhood-layout">
+                <div id="map-box-anchor" class="hidden"></div>
+                <div class="map-box" id="map-box">
+                  <div class="map-glow-layer" id="map-glow-layer"></div>
+                  <div class="map-top">
+                    <span class="pill pill-indigo" id="map-title">Your District &amp; Bordering Districts</span>
+                    <div class="map-toolbar">
+                      <div class="map-shape-ctrl" title="Switch Layout Shape">
+                        <button type="button" class="shape-btn active" data-shape="orbit" onclick="setMapShape('orbit')">Orbit</button>
+                        <button type="button" class="shape-btn" data-shape="hex" onclick="setMapShape('hex')">Hex</button>
+                        <button type="button" class="shape-btn" data-shape="tiles" onclick="setMapShape('tiles')">Tiles</button>
+                      </div>
+                      <div class="map-zoom-ctrl">
+                        <button type="button" class="icon-btn" onclick="zoomMap(-0.2)" title="Zoom Out">−</button>
+                        <button type="button" class="icon-btn" id="map-zoom-lbl" onclick="resetMapView()" title="Reset Zoom">100%</button>
+                        <button type="button" class="icon-btn" onclick="zoomMap(0.2)" title="Zoom In">+</button>
+                      </div>
+                      <button type="button" class="icon-btn" id="btn-map-enlarge" onclick="toggleMapEnlarge()" title="Enlarge Map">⛶</button>
+                    </div>
+                  </div>
+                  <div class="map-stage" id="map-stage">
+                    <svg id="neighbor-svg" viewBox="0 0 380 330" class="neighbor-svg"></svg>
+                    <div id="neighbor-tiles" class="neighbor-tiles hidden"></div>
+                  </div>
+                  <div id="map-district-info" class="map-district-info hidden"></div>
+                  <p class="map-hint" id="map-hint">Click any neighboring district node to compare its crops &amp; local news.</p>
+                </div>
+
+                <div class="stack-md flex-1">
+                  <div>
+                    <div class="card-head">
+                      <div>
+                        <h2 id="trend-crops-title">Current Trend Crops</h2>
+                        <p class="muted-xs">Weighted by recent years + live farmer season reports.</p>
+                      </div>
+                    </div>
+                    <div id="district-crops-grid" class="crops-2col"></div>
+                    <div id="live-farmer-reports" class="live-tags mt-2"></div>
+                    <form onsubmit="submitDistrictCropReport(event)" class="inline-form mt-3">
+                      <input id="report-crop-input" class="input input-sm" placeholder="Growing another crop here? Add to live trend..." />
+                      <button type="submit" class="btn btn-outline btn-sm">+ Add</button>
+                    </form>
+                  </div>
+
+                  <div class="subcard-dark">
+                    <div class="card-head">
+                      <h3 id="news-title">📰 Live Crop News &amp; Articles</h3>
+                      <span class="muted-xs" id="news-source"></span>
+                    </div>
+                    <div id="district-news-list" class="stack-xs"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-4 stack-md">
+              <div class="card">
+                <div class="card-head">
+                  <h2 id="lbl-weather-alerts">⚠️ Weather Field Alerts</h2>
+                  <div class="flex-row">
+                    <button class="btn btn-soft btn-xs" onclick="speakWeatherAlerts()" id="btn-listen-alerts">🔊 Listen</button>
+                    <span class="badge badge-indigo" id="weather-state-badge">State</span>
+                  </div>
+                </div>
+                <div id="weather-alerts-list" class="stack-sm"></div>
+                <p class="muted-xs mt-2" id="weather-source"></p>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2 id="lbl-forecast">🌤️ 5-Day Forecast</h2>
+                  <span class="muted-xs" id="weather-zone"></span>
+                </div>
+                <div id="weather-forecast-grid" class="forecast-grid"></div>
+                <div id="weather-reports" class="mt-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM 3-COLUMN BENTO ROW: TASK CALENDAR | FARM PROFILE | ACTIVE PLOTS -->
+          <div class="grid-12">
+            <div class="col-4 card">
+              <div class="card-head">
+                <div>
+                  <h2 id="lbl-task-calendar">📅 Smart Crop Tasks</h2>
+                  <p class="muted-xs">Auto-generated from plots or add your own.</p>
+                </div>
+                <div class="flex-row">
+                  <button type="button" class="btn btn-primary btn-xs" onclick="toggleAddTaskForm()">+ Add Task</button>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="regenerateTasks()">🔄 Sync</button>
+                </div>
+              </div>
+              <form id="add-task-form" class="add-crop-grid hidden" onsubmit="addCustomTask(event)">
+                <input id="nt-title" required class="input input-sm" style="grid-column:span 2" placeholder="Task (e.g. Urea top-dressing)" />
+                <input id="nt-crop" class="input input-sm" placeholder="Crop (e.g. Ragi)" />
+                <input id="nt-due" type="date" class="input input-sm" onclick="try{this.showPicker()}catch{}" title="Click to open calendar" />
+                <button type="submit" class="btn btn-primary btn-sm" style="grid-column:span 2">Save Task</button>
+              </form>
+              <div id="task-sync-msg" class="muted-xs hidden" style="margin-bottom:8px"></div>
+              <div id="task-calendar-grid" class="stack-xs"></div>
+            </div>
+
+            <div class="col-4 card">
+              <div class="card-head">
+                <h2 id="lbl-farm-profile">🌿 Farm Profile (SQLite)</h2>
+                <button class="link-btn" onclick="toggleProfileEdit()" id="btn-edit-profile">Edit Profile</button>
+              </div>
+              <div id="farm-profile-view"></div>
+              <form id="farm-profile-form" class="stack-sm hidden" onsubmit="saveFarmProfile(event)"></form>
+            </div>
+
+            <div class="col-4 card">
+              <div class="card-head">
+                <h2 id="lbl-active-plots">🌾 Active Crop Plots</h2>
+                <button class="btn btn-primary btn-xs" onclick="toggleAddCropForm()">+ Add Plot</button>
+              </div>
+              <form id="add-crop-form" class="add-crop-grid hidden" onsubmit="addCropPlot(event)">
+                <input id="nc-field" required class="input input-sm" placeholder="Field Name" />
+                <input id="nc-crop" required class="input input-sm" placeholder="Crop (e.g. Wheat)" />
+                <input id="nc-variety" required class="input input-sm" placeholder="Variety (e.g. DBW-187)" />
+                <input id="nc-acres" type="number" step="0.5" value="2" class="input input-sm" placeholder="Acres" />
+                <input id="nc-stage" value="Vegetative" class="input input-sm" placeholder="Growth Stage" />
+                <button type="submit" class="btn btn-primary btn-sm">Save Plot</button>
+              </form>
+              <div id="crop-plots-list" class="stack-sm"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: AI DECISION TOOLS -->
+        <section id="sec-ai" class="page-section hidden">
+          <div class="subnav" id="ai-subnav">
+            <button class="sub-btn active" data-tab="crop" onclick="switchAiTab('crop')">🌱 Crop &amp; Variety AI</button>
+            <button class="sub-btn" data-tab="disease" onclick="switchAiTab('disease')">📸 Disease Scanner</button>
+            <button class="sub-btn" data-tab="yield" onclick="switchAiTab('yield')">📈 All-India Yield ML</button>
+            <button class="sub-btn" data-tab="soil" onclick="switchAiTab('soil')">🧪 Soil &amp; Fertilizer</button>
+            <button class="sub-btn" data-tab="market" onclick="switchAiTab('market')">🏪 APMC Markets</button>
+            <button class="sub-btn" data-tab="assistant" onclick="switchAiTab('assistant')">💬 Voice Assistant</button>
+          </div>
+
+          <!-- AI TAB 1: CROP -->
+          <div id="ai-tab-crop" class="ai-panel grid-12">
+            <div class="col-5 card stack-sm">
+              <h2>2-Section Crop &amp; Variety AI</h2>
+              <div class="row-2">
+                <div><label>State</label><select id="ai-crop-state" class="input" onchange="syncAiCropDistricts()"></select></div>
+                <div><label>District</label><select id="ai-crop-district" class="input"></select></div>
+              </div>
+              <div class="row-2">
+                <div><label>Season</label><select id="ai-crop-season" class="input"><option>Monsoon</option><option>Winter</option><option>Summer</option><option>Autumn</option><option>Spring</option><option>Whole Year</option></select></div>
+                <div><label>Water Access</label><select id="ai-crop-water" class="input"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+              </div>
+              <div><label>Farmer Goal</label><select id="ai-crop-goal" class="input"><option>Maximize Profit &amp; Save Water</option><option>High Profit Cash Crop</option><option>Low Water Drought Safety</option></select></div>
+              <div id="crop-sliders" class="stack-xs"></div>
+              <button class="btn btn-primary full-w" onclick="runCropAI()">✨ Predict Best Crops</button>
+            </div>
+            <div class="col-7 stack-md" id="ai-crop-result">
+              <div class="card empty-state">Click <strong>Predict Best Crops</strong> to see Section 1 (Locally Proven in your district) &amp; Section 2 (Exploratory Pure ML).</div>
+            </div>
+          </div>
+
+          <!-- AI TAB 2: DISEASE SCANNER -->
+          <div id="ai-tab-disease" class="ai-panel hidden stack-md">
+            <div class="card engine-strip" id="disease-engines-bar">Loading 100% local Dual-ONNX engines...</div>
+            <div class="grid-12">
+              <div class="col-5 card stack-sm">
+                <h2>100% Local Dual-ONNX Leaf Scanner</h2>
+                <p class="muted-xs">PlantVillage MobileNetV2 (38 classes) + CLIP ViT-B/32 Multi-Crop Pathology (42 Indian field crop diseases). Zero API keys needed.</p>
+                <div>
+                  <label>Crop Hint (Optional)</label>
+                  <select id="disease-hint" class="input">
+                    <option>Auto-detect</option><option>Soybean</option><option>Rice</option><option>Wheat</option>
+                    <option>Cotton</option><option>Sugarcane</option><option>Maize (Corn)</option><option>Tomato</option>
+                    <option>Potato</option><option>Grape</option><option>Banana</option><option>Mango</option>
+                    <option>Groundnut</option><option>Coffee</option><option>Arecanut</option><option>Chilli / Pepper</option>
+                    <option>Apple</option><option>Onion</option><option>Mustard</option>
+                  </select>
+                </div>
+                <label class="dropzone" for="disease-file">
+                  <input id="disease-file" type="file" accept="image/*" class="hidden" onchange="previewDiseaseFile(this)" />
+                  <div id="disease-preview-box">
+                    <div class="drop-icon">📷</div>
+                    <p><strong>Click to upload a crop leaf photo</strong></p>
+                    <p class="muted-xs">JPG / PNG • Works offline with natural field backgrounds</p>
+                  </div>
+                </label>
+                <button class="btn btn-primary full-w" onclick="runDiseaseScan()" id="btn-scan-leaf">🔍 Identify Disease</button>
+              </div>
+              <div class="col-7 stack-md" id="ai-disease-result">
+                <div class="card empty-state">Upload any crop leaf photo (e.g., Soybean Rust, Rice Blast, Tomato Blight) for instant offline diagnosis.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI TAB 3: YIELD -->
+          <div id="ai-tab-yield" class="ai-panel hidden grid-12">
+            <div class="col-5 card stack-sm">
+              <h2>All-India District Yield ML</h2>
+              <p class="muted-xs">Trained on 234,129 real Ministry of Agriculture records (33 States, 646 Districts, 71 Crops).</p>
+              <div><label>State / UT</label><select id="y-state" class="input" onchange="syncYieldDistricts()"></select></div>
+              <div><label>District</label><select id="y-district" class="input"></select></div>
+              <div class="row-2">
+                <div><label>Crop</label><select id="y-crop" class="input"></select></div>
+                <div><label>Season</label><select id="y-season" class="input"></select></div>
+              </div>
+              <div><label>Field Acres: <strong id="y-acres-val">5</strong></label><input id="y-acres" type="range" min="0.5" max="30" step="0.5" value="5" oninput="document.getElementById('y-acres-val').textContent=this.value" /></div>
+              <div><label>Monsoon Factor: <strong id="y-rain-val">100%</strong></label><input id="y-rain" type="range" min="0.6" max="1.4" step="0.05" value="1" oninput="document.getElementById('y-rain-val').textContent=Math.round(this.value*100)+'%'" /></div>
+              <div><label>Management</label><select id="y-mgmt" class="input"><option>Basic</option><option selected>Standard</option><option>Improved (Drip + Certified Seed)</option></select></div>
+              <button class="btn btn-primary full-w" onclick="runYieldML()">📈 Estimate Harvest</button>
+            </div>
+            <div class="col-7 stack-md" id="ai-yield-result">
+              <div class="card empty-state">Choose any Indian state, district, and crop to predict expected quintals &amp; tonnes.</div>
+            </div>
+          </div>
+
+          <!-- AI TAB 4: SOIL -->
+          <div id="ai-tab-soil" class="ai-panel hidden grid-12">
+            <div class="col-5 card stack-sm">
+              <h2>All-India Soil &amp; Fertilizer Advisor</h2>
+              <div class="row-2">
+                <div><label>Soil Type</label><select id="s-soil" class="input"><option>Alluvial</option><option>Black Cotton</option><option>Red Loam</option><option>Laterite</option><option>Sandy Desert</option><option>Clay Loam</option></select></div>
+                <div><label>Crop</label><select id="s-crop" class="input"><option>Wheat</option><option>Rice</option><option>Maize</option><option>Sugarcane</option><option>Cotton</option><option>Soybean</option><option>Groundnut</option><option>Mustard</option><option>Chickpea</option><option>Tur (Arhar)</option><option>Potato</option><option>Tomato</option><option>Banana</option></select></div>
+              </div>
+              <div class="row-3">
+                <div><label>N</label><input id="s-n" type="number" value="38" class="input" /></div>
+                <div><label>P</label><input id="s-p" type="number" value="22" class="input" /></div>
+                <div><label>K</label><input id="s-k" type="number" value="36" class="input" /></div>
+              </div>
+              <div class="row-3">
+                <div><label>pH</label><input id="s-ph" type="number" step="0.1" value="7.0" class="input" /></div>
+                <div><label>Moisture %</label><input id="s-moist" type="number" value="44" class="input" /></div>
+                <div><label>Acres</label><input id="s-acres" type="number" step="0.5" value="4" class="input" /></div>
+              </div>
+              <button class="btn btn-primary full-w" onclick="runSoilAI()">🧪 Generate Nutrient Plan</button>
+            </div>
+            <div class="col-7 stack-md" id="ai-soil-result">
+              <div class="card empty-state">Enter your Soil Health Card NPK &amp; pH values for fertilizer dosage &amp; organic guidance.</div>
+            </div>
+          </div>
+
+          <!-- AI TAB 5: MARKET -->
+          <div id="ai-tab-market" class="ai-panel hidden stack-md">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>All-India APMC Mandi Price Trends</h2>
+                  <p class="muted-xs" id="market-window"></p>
+                </div>
+                <div id="market-pills" class="flex-wrap"></div>
+              </div>
+              <div class="chart-wrap"><canvas id="market-chart"></canvas></div>
+            </div>
+            <div id="market-reports"></div>
+          </div>
+
+          <!-- AI TAB 6: VOICE ASSISTANT -->
+          <div id="ai-tab-assistant" class="ai-panel hidden">
+            <div class="card chat-shell">
+              <div class="card-head border-b pb-3">
+                <div>
+                  <h2>All-India Voice Farming Assistant</h2>
+                  <p class="muted-xs">Speak or type in your language — answers include official ICAR/TNAU links &amp; read-aloud audio.</p>
+                </div>
+                <div class="flex-wrap">
+                  <button class="chip" onclick="askAssistant('Zero-till wheat & yellow rust in Punjab?')">Zero-till Wheat</button>
+                  <button class="chip" onclick="askAssistant('How does AWD paddy save water?')">AWD Paddy</button>
+                  <button class="chip" onclick="askAssistant('Soybean BBF sowing in MP?')">Soybean BBF</button>
+                  <button class="chip" onclick="askAssistant('Cotton Pink Bollworm IPM?')">Cotton IPM</button>
+                </div>
+              </div>
+              <div id="chat-messages" class="chat-messages"></div>
+              <form onsubmit="handleChatSubmit(event)" class="inline-form pt-3 border-t">
+                <button type="button" id="btn-mic" class="btn btn-outline" onclick="startVoiceInput()" title="Speak Question">🎤</button>
+                <input id="chat-input" class="input flex-1" placeholder="Type or click 🎤 to speak your farming question..." />
+                <button type="submit" class="btn btn-primary">Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: 6 LOCATION-SYNCED SIMULATORS -->
+        <section id="sec-simulators" class="page-section hidden">
+          <div class="sync-banner" id="sim-sync-banner">Location-Synced Simulators</div>
+          <div class="subnav" id="sim-subnav">
+            <button class="sub-btn active" data-tab="planning" onclick="switchSimTab('planning')">💰 Farm Planning</button>
+            <button class="sub-btn" data-tab="irrigation" onclick="switchSimTab('irrigation')">💧 Irrigation Tank</button>
+            <button class="sub-btn" data-tab="climate" onclick="switchSimTab('climate')">🌦️ Climate Stress</button>
+            <button class="sub-btn" data-tab="pest" onclick="switchSimTab('pest')">🐛 Animated Pest Map</button>
+            <button class="sub-btn" data-tab="greenhouse" onclick="switchSimTab('greenhouse')">🏡 Polyhouse Chamber</button>
+            <button class="sub-btn" data-tab="whatif" onclick="switchSimTab('whatif')">🏆 What-If Battle</button>
+          </div>
+
+          <div id="sim-content" class="mt-4"></div>
+        </section>
+
+        <!-- SECTION 4: FARMER COMMUNITY -->
+        <section id="sec-community" class="page-section hidden">
+          <div class="grid-12">
+            <div class="col-4 card">
+              <h2>👥 All-India Groups</h2>
+              <div id="comm-groups-list" class="stack-xs mt-3"></div>
+            </div>
+            <div class="col-8 stack-md">
+              <div class="card card-head">
+                <div class="flex-wrap">
+                  <button class="chip active" onclick="filterCommPosts('', this)">All</button>
+                  <button class="chip" onclick="filterCommPosts('question', this)">Q&amp;A</button>
+                  <button class="chip" onclick="filterCommPosts('tip', this)">Tips</button>
+                  <button class="chip" onclick="filterCommPosts('discussion', this)">Alerts</button>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="document.getElementById('new-post-form').classList.toggle('hidden')">+ New Post</button>
+              </div>
+              <form id="new-post-form" class="card stack-sm hidden" onsubmit="submitCommunityPost(event)">
+                <div class="row-3">
+                  <select id="cp-group" class="input"></select>
+                  <select id="cp-type" class="input"><option value="question">Question</option><option value="tip">Tip</option><option value="discussion">Field Alert</option></select>
+                  <select id="cp-state" class="input"></select>
+                </div>
+                <input id="cp-title" required class="input" placeholder="Post title..." />
+                <textarea id="cp-body" required rows="3" class="input" placeholder="Share crop stage, soil/weather context..."></textarea>
+                <button type="submit" class="btn btn-primary btn-sm">Publish Post</button>
+              </form>
+              <div id="comm-posts-list" class="stack-md"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: ACCOUNT & PROFILE (GitHub-Inspired Detailed Profile) -->
+        <section id="sec-account" class="page-section hidden">
+          <div class="grid-12">
+            <!-- Left Profile Card (Inspired by Pic 3) -->
+            <div class="col-4 card profile-sidebar-card">
+              <div class="avatar-upload-wrap">
+                <label for="avatar-file-input" class="avatar-circle-lg" title="Change your avatar">
+                  <img id="profile-avatar-img" class="hidden" alt="Profile Avatar" />
+                  <span id="profile-avatar-initials">KB</span>
+                  <div class="avatar-hover-pill">Change your avatar</div>
+                  <span class="avatar-badge-btn">📷</span>
+                </label>
+                <input id="avatar-file-input" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(this)" />
+              </div>
+
+              <div class="profile-identity">
+                <h1 id="prof-display-name" style="font-size:1.35rem">Farmer Name</h1>
+                <div class="prof-handle-row" id="prof-handle-row">@farmer · they/them</div>
+                <p class="prof-bio" id="prof-bio">Precision agriculture &amp; smart farming enthusiast.</p>
+                <div class="flex-row mt-3">
+                  <button type="button" class="btn btn-outline btn-sm full-w" onclick="toggleProfileDetailsEdit()">Edit profile</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="removeCustomAvatar()" id="btn-remove-avatar" title="Reset Avatar">✕</button>
+                </div>
+              </div>
+
+              <!-- Inline Edit Profile Form -->
+              <form id="prof-edit-form" class="stack-xs mt-3 pt-3 border-t hidden" onsubmit="saveDetailedProfile(event)">
+                <label class="muted-xs">Display Name</label>
+                <input id="pe-name" required minlength="2" class="input input-sm" placeholder="Full Name" />
+                <label class="muted-xs">Farm / Place Name</label>
+                <input id="pe-farm-name" class="input input-sm" placeholder="e.g. Pattengere Farm" />
+                <div class="row-2">
+                  <div>
+                    <label class="muted-xs">Username</label>
+                    <input id="pe-handle" class="input input-sm" placeholder="e.g. Namanp123" />
+                  </div>
+                  <div>
+                    <label class="muted-xs">Pronouns</label>
+                    <input id="pe-pronouns" class="input input-sm" placeholder="e.g. he/him" />
+                  </div>
+                </div>
+                <label class="muted-xs">Bio</label>
+                <textarea id="pe-bio" rows="3" class="input input-sm" placeholder="Tell others about your farm, crops, or interests..."></textarea>
+                <div class="row-2">
+                  <div>
+                    <label class="muted-xs">State / UT</label>
+                    <select id="pe-state" class="input input-sm" onchange="syncProfileEditDistricts()"></select>
+                  </div>
+                  <div>
+                    <label class="muted-xs">District</label>
+                    <select id="pe-district" class="input input-sm"></select>
+                  </div>
+                </div>
+                <div class="flex-row mt-2">
+                  <button type="submit" class="btn btn-primary btn-sm flex-1">Save Profile</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleProfileDetailsEdit(false)">Cancel</button>
+                </div>
+              </form>
+
+              <div class="profile-meta-list mt-3 pt-3 border-t">
+                <div class="prof-meta-item"><span>🌾</span><span id="prof-plots-summary">0 active plots · 0 acres</span></div>
+                <div class="prof-meta-item"><span>📍</span><span id="prof-location-meta">District, State</span></div>
+                <div class="prof-meta-item"><span>✉️</span><span id="prof-email-meta">email@farm.in</span></div>
+                <div class="prof-meta-item"><span>🌱</span><span id="prof-soil-meta">Soil &amp; Agro-Zone</span></div>
+                <div class="prof-meta-item"><span>🛡️</span><span id="prof-role-meta">Farmer Account</span></div>
+              </div>
+            </div>
+
+            <!-- Right Detailed Overview -->
+            <div class="col-8 stack-md">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>📌 Farm &amp; Crop Overview</h2>
+                    <p class="muted-xs">Active fields, soil NPK profile, and recent AI checks.</p>
+                  </div>
+                  <button type="button" class="link-btn" onclick="switchSection('dashboard')">Open Dashboard →</button>
+                </div>
+                <div id="prof-pinned-plots" class="pinned-grid"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>📊 Activity &amp; Online Consistency</h2>
+                    <p class="muted-xs">Daily online hours and full-year login heatmap.</p>
+                  </div>
+                </div>
+                <div class="row-2 mb-3" style="margin-bottom:12px">
+                  <div class="stat-mini">
+                    <span>Online Today</span>
+                    <strong id="acc-online-today" style="font-size:1.15rem">0.0 hrs</strong>
+                    <div class="muted-xs" id="acc-online-mins">0 mins active today</div>
+                  </div>
+                  <div class="stat-mini">
+                    <span>Logged In This Month</span>
+                    <strong id="acc-login-days-month" style="font-size:1.15rem">1 day</strong>
+                    <div class="muted-xs" id="acc-month-label">Current month</div>
+                  </div>
+                </div>
+                <div class="heatmap-card">
+                  <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+                    <strong style="font-size:0.82rem">Login &amp; Activity Consistency</strong>
+                    <span class="muted-xs" id="acc-heatmap-total">1 active day</span>
+                  </div>
+                  <div id="acc-activity-heatmap" class="heatmap-wrap"></div>
+                  <div class="heatmap-legend">
+                    <span>Less</span>
+                    <span class="hm-cell lv-0"></span>
+                    <span class="hm-cell lv-1"></span>
+                    <span class="hm-cell lv-2"></span>
+                    <span class="hm-cell lv-3"></span>
+                    <span class="hm-cell lv-4"></span>
+                    <span>More</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: SETTINGS -->
+        <section id="sec-settings" class="page-section hidden">
+          <div class="page-header">
+            <div>
+              <div class="eyebrow-pill">⚙️ Preferences &amp; Account</div>
+              <h1>Settings</h1>
+              <p class="page-sub">Customize text size, typography, UI themes, language, and manage your account &amp; activity.</p>
+            </div>
+          </div>
+
+          <div class="grid-12">
+            <!-- 1. Text Size & 2. Font -->
+            <div class="col-6 card stack-md">
+              <div>
+                <h2>1. Text Size</h2>
+                <p class="muted-xs">Adjust global interface readability across all dashboards.</p>
+                <div class="text-size-ctrl mt-3">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adjustTextSize(-1)">A−</button>
+                  <input id="text-size-range" type="range" min="13" max="20" step="1" value="16" oninput="setTextSize(this.value)" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="adjustTextSize(1)">A+</button>
+                  <span class="badge badge-indigo" id="text-size-lbl">16px (100%)</span>
+                  <button type="button" class="link-btn" onclick="setTextSize(16)">Reset</button>
+                </div>
+              </div>
+
+              <div class="border-t pt-3">
+                <h2>2. Font Family</h2>
+                <p class="muted-xs">Choose a typography style for headings and body text.</p>
+                <div id="font-options-grid" class="font-grid mt-3"></div>
+              </div>
+            </div>
+
+            <!-- 3. Themes & 4. Language -->
+            <div class="col-6 card stack-md">
+              <div>
+                <h2>3. Themes</h2>
+                <p class="muted-xs">Switch between light, dark, midnight blue, emerald green, or translucent glass.</p>
+                <div id="theme-cards-grid" class="theme-grid mt-3">
+                  <button type="button" class="theme-card" data-theme-opt="default" onclick="changeTheme('default')"><span class="theme-swatch sw-default"></span><span>Classic Default</span></button>
+                  <button type="button" class="theme-card" data-theme-opt="dark" onclick="changeTheme('dark')"><span class="theme-swatch sw-dark"></span><span>Dark Mode</span></button>
+                  <button type="button" class="theme-card" data-theme-opt="green" onclick="changeTheme('green')"><span class="theme-swatch sw-green"></span><span>Emerald Green</span></button>
+                  <button type="button" class="theme-card" data-theme-opt="leaves" onclick="changeTheme('leaves')"><span class="theme-swatch sw-leaves"></span><span>Live Leaves</span></button>
+                  <button type="button" class="theme-card" data-theme-opt="glass" onclick="changeTheme('glass')"><span class="theme-swatch sw-glass"></span><span>Translucent Glass</span></button>
+                  <button type="button" class="theme-card" data-theme-opt="live" onclick="changeTheme('live')"><span class="theme-swatch sw-live"></span><span>Live Smoke</span></button>
+                </div>
+
+                <div id="glass-glow-option" class="subcard-dark mt-3 stack-sm hidden">
+                  <div class="flex-row" style="justify-content:space-between">
+                    <div>
+                      <strong style="font-size:0.82rem">✨ Cursor-Following Gradient Light</strong>
+                      <div class="muted-xs">Glowing spotlight around your cursor (smoke parts away in Live Smoke).</div>
+                    </div>
+                    <label class="switch-wrap">
+                      <input id="toggle-glass-glow" type="checkbox" checked onchange="toggleGlassCursorGlow(this.checked)" />
+                      <span class="switch-slider"></span>
+                    </label>
+                  </div>
+                  <div id="glass-tint-section" class="border-t pt-3">
+                    <div class="lbl-up">Glass Color &amp; Tint Style</div>
+                    <div id="glass-tint-grid" class="glass-tint-grid mt-2">
+                      <button type="button" class="theme-card" data-tint="aurora" onclick="setGlassTint('aurora')"><span class="theme-swatch sw-glass"></span><span>Aurora Prism</span></button>
+                      <button type="button" class="theme-card" data-tint="plain" onclick="setGlassTint('plain')"><span class="theme-swatch sw-plain"></span><span>Plain Glass</span></button>
+                      <button type="button" class="theme-card" data-tint="dark-tint" onclick="setGlassTint('dark-tint')"><span class="theme-swatch sw-darktint"></span><span>Dark Tinted</span></button>
+                      <button type="button" class="theme-card" data-tint="ocean" onclick="setGlassTint('ocean')"><span class="theme-swatch sw-ocean"></span><span>Ocean Cyan</span></button>
+                      <button type="button" class="theme-card" data-tint="emerald" onclick="setGlassTint('emerald')"><span class="theme-swatch sw-emglass"></span><span>Emerald Mint</span></button>
+                      <button type="button" class="theme-card" data-tint="sunset" onclick="setGlassTint('sunset')"><span class="theme-swatch sw-sunset"></span><span>Sunset Rose</span></button>
+                    </div>
+                  </div>
+                  <div id="live-smoke-section" class="border-t pt-3 hidden">
+                    <div class="lbl-up">Smoke Color Palette</div>
+                    <div id="live-smoke-grid" class="glass-tint-grid mt-2">
+                      <button type="button" class="theme-card" data-smoke="cyber" onclick="setSmokePalette('cyber')"><span class="theme-swatch sw-blue"></span><span>Cyber Cyan</span></button>
+                      <button type="button" class="theme-card" data-smoke="emerald" onclick="setSmokePalette('emerald')"><span class="theme-swatch sw-emglass"></span><span>Emerald Mist</span></button>
+                      <button type="button" class="theme-card" data-smoke="crimson" onclick="setSmokePalette('crimson')"><span class="theme-swatch sw-sunset"></span><span>Crimson Ember</span></button>
+                      <button type="button" class="theme-card" data-smoke="violet" onclick="setSmokePalette('violet')"><span class="theme-swatch sw-violet"></span><span>Royal Violet</span></button>
+                      <button type="button" class="theme-card" data-smoke="silver" onclick="setSmokePalette('silver')"><span class="theme-swatch sw-plain"></span><span>Silver Mist</span></button>
+                      <button type="button" class="theme-card" data-smoke="multi" onclick="setSmokePalette('multi')"><span class="theme-swatch sw-glass"></span><span>Multi-Color</span></button>
+                    </div>
+                  </div>
+                  <div id="live-leaves-section" class="border-t pt-3 hidden">
+                    <div class="lbl-up">Leaves &amp; Plants Color Palette</div>
+                    <div id="live-leaves-grid" class="glass-tint-grid mt-2">
+                      <button type="button" class="theme-card" data-leaves="emerald" onclick="setLeavesPalette('emerald')"><span class="theme-swatch sw-leaves"></span><span>Lush Emerald</span></button>
+                      <button type="button" class="theme-card" data-leaves="autumn" onclick="setLeavesPalette('autumn')"><span class="theme-swatch sw-sunset"></span><span>Autumn Maple</span></button>
+                      <button type="button" class="theme-card" data-leaves="sakura" onclick="setLeavesPalette('sakura')"><span class="theme-swatch sw-sakura"></span><span>Cherry Blossom</span></button>
+                      <button type="button" class="theme-card" data-leaves="mint" onclick="setLeavesPalette('mint')"><span class="theme-swatch sw-ocean"></span><span>Tropical Mint</span></button>
+                      <button type="button" class="theme-card" data-leaves="harvest" onclick="setLeavesPalette('harvest')"><span class="theme-swatch sw-harvest"></span><span>Golden Harvest</span></button>
+                      <button type="button" class="theme-card" data-leaves="mystic" onclick="setLeavesPalette('mystic')"><span class="theme-swatch sw-violet"></span><span>Mystic Forest</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t pt-3">
+                <h2>4. Language</h2>
+                <p class="muted-xs">Select your preferred regional language for labels and voice assistant.</p>
+                <select id="lang-select" class="input mt-2" onchange="changeLanguage(this.value)">
+                  <option value="en">🌐 English</option>
+                  <option value="hi">🌐 हिन्दी (Hindi)</option>
+                  <option value="kn">🌐 ಕನ್ನಡ (Kannada)</option>
+                  <option value="mr">🌐 मराठी (Marathi)</option>
+                  <option value="ta">🌐 தமிழ் (Tamil)</option>
+                  <option value="te">🌐 తెలుగు (Telugu)</option>
+                  <option value="pa">🌐 ਪੰਜਾਬੀ (Punjabi)</option>
+                  <option value="bn">🌐 বাংলা (Bengali)</option>
+                  <option value="gu">🌐 ગુજરાતી (Gujarati)</option>
+                  <option value="ml">🌐 മലയാളം (Malayalam)</option>
+                  <option value="or">🌐 ଓଡ଼ିଆ (Odia)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 5. Account Settings & Activity Heatmap -->
+            <div class="col-12 card stack-md">
+              <div class="card-head" style="margin-bottom:0">
+                <div>
+                  <h2>5. Account Settings &amp; Activity</h2>
+                  <p class="muted-xs">Account details, password security, daily online time, and monthly login consistency.</p>
+                </div>
+              </div>
+
+              <div class="grid-12">
+                <div class="col-5 stack-sm">
+                  <div class="subcard-dark stack-xs">
+                    <div class="lbl-up">Farmer Account &amp; Region</div>
+                    <div class="flex-row" style="justify-content:space-between"><span class="muted-xs">Email</span><strong id="set-email" style="font-size:0.84rem">—</strong></div>
+                    <div class="flex-row" style="justify-content:space-between"><span class="muted-xs">Name</span><strong id="set-name" style="font-size:0.84rem">—</strong></div>
+                    <div class="flex-row" style="justify-content:space-between"><span class="muted-xs">Current Region</span><strong id="set-loc" style="font-size:0.84rem">—</strong></div>
+                    <div class="border-t pt-3 mt-2 stack-xs">
+                      <div class="lbl-up">Change Farm / Place Name</div>
+                      <form class="inline-form" onsubmit="saveAccountFarmName(event)">
+                        <input id="set-farm-name" required minlength="2" class="input input-sm flex-1" placeholder="Enter farm or place name..." />
+                        <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                      </form>
+                      <div id="set-farm-msg" class="muted-xs hidden"></div>
+                    </div>
+                    <div class="border-t pt-3 mt-2 stack-xs">
+                      <div class="lbl-up">Change User Name</div>
+                      <form class="inline-form" onsubmit="saveAccountName(event)">
+                        <input id="set-new-name" required minlength="2" class="input input-sm flex-1" placeholder="Enter new name..." />
+                        <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                      </form>
+                      <div id="set-name-msg" class="muted-xs hidden"></div>
+                    </div>
+                    <div class="border-t pt-3 mt-2 stack-xs">
+                      <div class="lbl-up">Change Region (All-India)</div>
+                      <div class="row-2">
+                        <div>
+                          <label class="muted-xs">State / UT</label>
+                          <select id="set-state" class="input input-sm" onchange="syncSettingsDistricts()"></select>
+                        </div>
+                        <div>
+                          <label class="muted-xs">District</label>
+                          <select id="set-district" class="input input-sm"></select>
+                        </div>
+                      </div>
+                      <div id="set-region-msg" class="muted-xs hidden"></div>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="saveAccountRegion()">Save Region</button>
+                    </div>
+                  </div>
+
+                  <form class="subcard-dark stack-xs" onsubmit="handleChangePassword(event)">
+                    <div class="lbl-up">Change Password</div>
+                    <input id="cpw-current" type="password" required class="input input-sm" placeholder="Current password" />
+                    <input id="cpw-new" type="password" required minlength="4" class="input input-sm" placeholder="New password (min 4 chars)" />
+                    <input id="cpw-confirm" type="password" required minlength="4" class="input input-sm" placeholder="Confirm new password" />
+                    <div id="cpw-msg" class="muted-xs hidden"></div>
+                    <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+                  </form>
+                </div>
+
+                <div class="col-7 stack-sm">
+                  <div class="row-2">
+                    <div class="stat-mini">
+                      <span>Online Today</span>
+                      <strong id="set-online-today" style="font-size:1.15rem">0.0 hrs</strong>
+                      <div class="muted-xs" id="set-online-mins">0 mins active session</div>
+                    </div>
+                    <div class="stat-mini">
+                      <span>Logged In This Month</span>
+                      <strong id="set-login-days-month" style="font-size:1.15rem">1 day</strong>
+                      <div class="muted-xs" id="set-month-label">Current month</div>
+                    </div>
+                  </div>
+
+                  <div class="heatmap-card">
+                    <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+                      <strong style="font-size:0.82rem" id="heatmap-title">Login &amp; Activity Consistency</strong>
+                      <span class="muted-xs" id="heatmap-total">Active days</span>
+                    </div>
+                    <div id="activity-heatmap" class="heatmap-wrap"></div>
+                    <div class="heatmap-legend">
+                      <span>Less</span>
+                      <span class="hm-cell lv-0"></span>
+                      <span class="hm-cell lv-1"></span>
+                      <span class="hm-cell lv-2"></span>
+                      <span class="hm-cell lv-3"></span>
+                      <span class="hm-cell lv-4"></span>
+                      <span>More</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        KrishiBharat AI • All-India Precision Agriculture Analytics • Connected to Python FastAPI ML &amp; SQLite Backend
+      </footer>
+    </div>
+  </div>
+
+  <div id="map-modal-backdrop" class="map-modal-backdrop hidden" onclick="toggleMapEnlarge(false)"></div>
+
+  <!-- AVATAR CROP & ZOOM MODAL -->
+  <div id="avatar-crop-backdrop" class="map-modal-backdrop hidden" onclick="closeAvatarCropper()"></div>
+  <div id="avatar-crop-modal" class="crop-modal card hidden">
+    <div class="card-head">
+      <div>
+        <h2>Crop &amp; Zoom Profile Picture</h2>
+        <p class="muted-xs">Drag the image to position and use the slider to zoom.</p>
+      </div>
+      <button type="button" class="icon-btn" onclick="closeAvatarCropper()">✕</button>
+    </div>
+    <div class="crop-stage-wrap">
+      <div id="crop-stage" class="crop-stage">
+        <canvas id="crop-canvas" width="260" height="260"></canvas>
+        <div class="crop-circle-guide"></div>
+      </div>
+    </div>
+    <div class="text-size-ctrl mt-3">
+      <span class="muted-xs" style="font-weight:700">Zoom</span>
+      <input id="crop-zoom-range" type="range" min="1" max="3" step="0.05" value="1" oninput="setAvatarCropZoom(this.value)" />
+      <span class="badge badge-indigo" id="crop-zoom-lbl">100%</span>
+      <button type="button" class="link-btn" onclick="resetAvatarCrop()">Reset</button>
+    </div>
+    <div class="flex-row mt-3" style="justify-content:flex-end">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeAvatarCropper()">Cancel</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="saveCroppedAvatar()">Save Avatar</button>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

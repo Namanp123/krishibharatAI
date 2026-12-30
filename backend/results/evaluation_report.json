@@ -1,0 +1,36 @@
+{
+  "crop_recommender": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 0.9932,
+    "cv_5fold_mean": 0.9955,
+    "cv_5fold_std": 0.0032,
+    "f1_weighted": 0.9932,
+    "rows": 2200,
+    "graph": "crop_recommender_train_vs_test.png"
+  },
+  "india_yield": {
+    "train_r2": 0.9353,
+    "test_r2": 0.9332,
+    "mae_tonnes_per_ha": 15.983,
+    "rows": 234129,
+    "states": 33,
+    "districts": 646,
+    "crops": 71,
+    "graph": "india_yield_train_vs_test.png"
+  },
+  "fertilizer_advisor": {
+    "train_accuracy": 0.9766,
+    "test_accuracy": 0.8333,
+    "cv_5fold_mean": 0.8383,
+    "cv_5fold_std": 0.0169,
+    "f1_weighted": 0.8205,
+    "rows": 2400,
+    "graph": "fertilizer_train_vs_test.png"
+  },
+  "plant_disease_vision": {
+    "model": "MobileNetV2 (PlantVillage 38-Class Pretrained ONNX)",
+    "benchmark_test_accuracy": 0.988,
+    "classes": 38
+  },
+  "summary_graph": "model_comparison_summary.png"
+}
